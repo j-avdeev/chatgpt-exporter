@@ -1,0 +1,168 @@
+:root {
+  --cpe-primary: #10a37f;
+  --cpe-primary-hover: #0d8a6a;
+  --cpe-bg: #ffffff;
+  --cpe-text: #202123;
+  --cpe-overlay: rgba(0, 0, 0, 0.5);
+  --cpe-radius: 8px;
+  --cpe-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --cpe-font: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Dark mode overrides automatically inferred from parent or manually set */
+.dark .cpe-theme-root {
+  --cpe-bg: #202123;
+  --cpe-text: #ececf1;
+  --cpe-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.cpe-floating-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background-color: var(--cpe-primary);
+  color: white;
+  border: none;
+  cursor: pointer;
+  box-shadow: var(--cpe-shadow);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cpe-floating-btn:hover {
+  background-color: var(--cpe-primary-hover);
+  transform: scale(1.1);
+}
+
+.cpe-floating-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+/* Modal */
+.cpe-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--cpe-overlay);
+  backdrop-filter: blur(2px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.cpe-modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cpe-modal-content {
+  background: var(--cpe-bg);
+  color: var(--cpe-text);
+  border-radius: var(--cpe-radius);
+  padding: 24px;
+  width: 100%;
+  max-width: 400px;
+  font-family: var(--cpe-font);
+  box-shadow: var(--cpe-shadow);
+  transform: translateY(20px);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cpe-modal-overlay.open .cpe-modal-content {
+  transform: translateY(0);
+}
+
+.cpe-header {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cpe-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--cpe-text);
+  cursor: pointer;
+  font-size: 1.5rem;
+  line-height: 1;
+  opacity: 0.6;
+}
+
+.cpe-close-btn:hover {
+  opacity: 1;
+}
+
+.cpe-form-group {
+  margin-bottom: 16px;
+}
+
+.cpe-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.cpe-select, .cpe-input {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+}
+
+.cpe-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.cpe-btn {
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+
+.cpe-btn-secondary {
+  background: transparent;
+  color: var(--cpe-text);
+  border: 1px solid #ccc; /* fallback */
+  border: 1px solid rgba(128,128,128, 0.3);
+}
+
+.cpe-btn-secondary:hover {
+  background: rgba(128,128,128, 0.1);
+}
+
+.cpe-btn-primary {
+  background: var(--cpe-primary);
+  color: white;
+}
+
+.cpe-btn-primary:hover {
+  background: var(--cpe-primary-hover);
+}
