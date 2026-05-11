@@ -7,12 +7,9 @@ export class DOMParser {
 
     getMessages(settings) {
         console.log('CPE: Starting DOM parsing...');
-        // Find all message blocks
-        // Strategy 1: strict data attribute
         let nodes = document.querySelectorAll(this.selectors.messageElement);
         console.log(`CPE: Strategy 1 found ${nodes.length} nodes`);
 
-        // Strategy 2: articles (Fallback)
         if (!nodes || nodes.length === 0) {
             nodes = document.querySelectorAll('article');
             console.log(`CPE: Strategy 2 (articles) found ${nodes.length} nodes`);
@@ -28,24 +25,56 @@ export class DOMParser {
         return messages;
     }
 
+    extractTimestamp(node) {
+        const timestampNode = node.querySelector('time[datetime], [datetime]');
+        const datetime = timestampNode?.getAttribute('datetime');
+        if (datetime && !Number.isNaN(Date.parse(datetime))) {
+            return { value: new Date(datetime).toISOString(), source: 'dom' };
+        }
+
+        const candidates = [
+            timestampNode?.textContent,
+            node.getAttribute('data-message-created-at'),
+            node.getAttribute('data-testid'),
+            node.getAttribute('aria-label'),
+            node.getAttribute('title'),
+            ...Array.from(node.querySelectorAll('[aria-label], [title]')).flatMap(el => [
+                el.getAttribute('aria-label'),
+                el.getAttribute('title'),
+            ]),
+        ];
+
+        for (const candidate of candidates) {
+            if (!candidate) continue;
+            const parsed = Date.parse(candidate);
+            if (!Number.isNaN(parsed)) {
+                return { value: new Date(parsed).toISOString(), source: 'dom' };
+            }
+        }
+
+        // ChatGPT does not consistently expose original message times in the DOM.
+        // Do not fall back to the current export time here; that would look like
+        // a real message timestamp in exported files.
+        return { value: null, source: 'unavailable' };
+    }
+
     parseMessage(node) {
         const role = node.getAttribute('data-message-author-role') || 'unknown';
 
-        // Attempt to drill down to content to avoid capturing the whole container
-        // Common selectors in ChatGPT: .markdown (assistant), .whitspace-pre-wrap (user)
+        // Common ChatGPT selectors: .markdown for assistant and the first role child for user messages.
         let contentNode = node.querySelector('.markdown') || node.querySelector('[data-message-author-role] > div') || node;
 
-        // Clone logic
         const content = contentNode.cloneNode(true);
 
-        // Cleanups
-        const buttons = content.querySelectorAll('button');
-        buttons.forEach(b => b.remove());
+        content.querySelectorAll('button, .cpe-checkbox-wrapper').forEach(element => element.remove());
+
+        const timestamp = this.extractTimestamp(node);
 
         return {
             role,
             element: content,
-            timestamp: new Date().toISOString()
+            timestamp: timestamp.value,
+            timestampSource: timestamp.source,
         };
     }
 }
