@@ -1,7 +1,7 @@
 {
   "name": "chatgpt-exporter",
   "version": "1.0.0",
-  "description": "Export ChatGPT conversations to PDF locally.",
+  "description": "Export ChatGPT conversations locally as PDF, Markdown, text, JSON, CSV, or PNG.",
   "type": "module",
   "scripts": {
     "dev": "vite",
