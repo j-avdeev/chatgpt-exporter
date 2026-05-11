@@ -55,7 +55,7 @@
   height: 100vh;
   background: var(--cpe-overlay);
   backdrop-filter: blur(2px);
-  z-index: 10000;
+  z-index: 2147483647;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -75,7 +75,9 @@
   border-radius: var(--cpe-radius);
   padding: 24px;
   width: 100%;
-  max-width: 400px;
+  max-width: min(860px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
   font-family: var(--cpe-font);
   box-shadow: var(--cpe-shadow);
   transform: translateY(20px);
@@ -113,14 +115,22 @@
   margin-bottom: 16px;
 }
 
+.cpe-form-grid {
+  align-items: center;
+  display: grid;
+  gap: 12px 18px;
+  grid-template-columns: 150px minmax(0, 1fr) 120px minmax(0, 180px);
+}
+
 .cpe-label {
   display: block;
   font-size: 0.875rem;
   font-weight: 500;
-  margin-bottom: 8px;
+  margin-bottom: 0;
 }
 
-.cpe-select, .cpe-input {
+.cpe-select,
+.cpe-input {
   width: 100%;
   padding: 8px 12px;
   border-radius: 6px;
@@ -128,6 +138,66 @@
   background: transparent;
   color: inherit;
   font-family: inherit;
+  font-size: 0.95rem;
+  min-height: 38px;
+}
+
+.cpe-inline-fields {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cpe-row-label {
+  grid-column: 1;
+}
+
+.cpe-date-fields {
+  grid-column: span 3;
+  grid-template-columns: 1fr 1.35fr 1fr;
+}
+
+.cpe-percent-field {
+  align-items: center;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 110px) auto;
+  justify-content: start;
+}
+
+.cpe-user-fields {
+  align-items: center;
+  display: grid;
+  gap: 8px;
+  grid-column: 2 / -1;
+  grid-template-columns: auto minmax(90px, 1fr) auto minmax(90px, 1fr);
+}
+
+.cpe-check-label {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.cpe-check-label input[type="checkbox"] {
+  accent-color: var(--cpe-primary);
+  height: 16px;
+  width: 16px;
+}
+
+.cpe-input:disabled {
+  opacity: 0.55;
+}
+
+.cpe-option-grid {
+  border-top: 1px solid rgba(128, 128, 128, 0.22);
+  display: grid;
+  gap: 12px 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 18px;
+  padding-top: 18px;
 }
 
 .cpe-actions {
@@ -150,12 +220,13 @@
 .cpe-btn-secondary {
   background: transparent;
   color: var(--cpe-text);
-  border: 1px solid #ccc; /* fallback */
-  border: 1px solid rgba(128,128,128, 0.3);
+  border: 1px solid #ccc;
+  /* fallback */
+  border: 1px solid rgba(128, 128, 128, 0.3);
 }
 
 .cpe-btn-secondary:hover {
-  background: rgba(128,128,128, 0.1);
+  background: rgba(128, 128, 128, 0.1);
 }
 
 .cpe-btn-primary {
@@ -163,6 +234,324 @@
   color: white;
 }
 
-.cpe-btn-primary:hover {
+
+/* Selection Panel */
+.cpe-selection-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, calc(100vw - 24px));
+  background: var(--cpe-bg);
+  border-left: 1px solid rgba(128, 128, 128, 0.25);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.14);
+  color: var(--cpe-text);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--cpe-font);
+  overflow: hidden;
+  transform: translateX(105%);
+  transition: transform 0.22s ease;
+  z-index: 2147483646;
+}
+
+.cpe-selection-panel.open {
+  transform: translateX(0);
+}
+
+.cpe-panel-header {
+  align-items: center;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.22);
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  padding: 22px 28px 16px;
+}
+
+.cpe-panel-header h2 {
+  font-size: 1.35rem;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.cpe-panel-icon-btn {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font-size: 2rem;
+  line-height: 1;
+  opacity: 0.62;
+}
+
+.cpe-panel-icon-btn:hover {
+  opacity: 1;
+}
+
+.cpe-panel-hint {
+  border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+  color: #6b7280;
+  flex: 0 0 auto;
+  font-size: 0.9rem;
+  padding: 12px 28px;
+}
+
+.cpe-panel-filters {
+  border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+  display: grid;
+  flex: 0 0 auto;
+  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 14px 28px;
+}
+
+.cpe-panel-filters button,
+.cpe-panel-link-btn,
+.cpe-panel-format,
+.cpe-panel-export-btn {
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.cpe-panel-filters button {
+  background: #ffffff;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  color: #202123;
+  cursor: pointer;
+  min-height: 40px;
+  padding: 0 10px;
+}
+
+.cpe-panel-filters button:hover {
+  background: rgba(16, 163, 127, 0.08);
+}
+
+.cpe-panel-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.cpe-panel-message {
+  align-items: center;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+  cursor: pointer;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 24px 28px minmax(0, 1fr);
+  min-height: 58px;
+  padding: 10px 28px;
+}
+
+.cpe-panel-message:hover {
+  background: rgba(16, 163, 127, 0.06);
+}
+
+.cpe-panel-message input[type="checkbox"] {
+  accent-color: #8f43e7;
+  height: 22px;
+  width: 22px;
+}
+
+.cpe-panel-role {
+  align-items: center;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 50%;
+  color: #6b7280;
+  display: inline-flex;
+  font-size: 0.68rem;
+  font-weight: 700;
+  height: 24px;
+  justify-content: center;
+  width: 24px;
+}
+
+.cpe-panel-role.role-assistant {
+  border-color: rgba(16, 163, 127, 0.55);
+  color: #10a37f;
+}
+
+.cpe-panel-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cpe-panel-message.expanded {
+  align-items: start;
+}
+
+.cpe-panel-message.expanded .cpe-panel-preview {
+  display: -webkit-box;
+  line-clamp: 6;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.cpe-panel-footer {
+  align-items: center;
+  border-top: 1px solid rgba(128, 128, 128, 0.22);
+  display: grid;
+  flex: 0 0 auto;
+  gap: 12px;
+  grid-template-columns: auto auto minmax(110px, 1fr) minmax(110px, auto);
+  padding: 16px 28px;
+}
+
+.cpe-panel-count {
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.cpe-panel-link-btn {
+  background: transparent;
+  border: 0;
+  color: #6b7280;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 8px 0;
+}
+
+.cpe-panel-format {
+  background: #ffffff;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  color: #202123;
+  min-height: 42px;
+  padding: 0 12px;
+}
+
+.cpe-panel-export-btn {
+  background: var(--cpe-primary);
+  border: 0;
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 42px;
+  padding: 0 18px;
+}
+
+.cpe-panel-export-btn:hover {
   background: var(--cpe-primary-hover);
+}
+
+/* Checkboxes */
+.cpe-checkbox-wrapper {
+  position: absolute;
+  top: 10px;
+  /* Adjust based on message layout */
+  right: -30px;
+  /* Float outside? or inside? Let's try inside top-right first, or outside right */
+  /* If inside, ChatGPT messsages are full width mostly. */
+  /* Let's place it inside the message container, top right */
+  right: 10px;
+  z-index: 100;
+  opacity: 0;
+  /* Hidden by default until hovered or mode active? User wants checklist. Let's make visible. */
+  opacity: 1;
+  transition: opacity 0.2s;
+}
+
+/* Custom Checkbox */
+.cpe-checkbox {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  background: white;
+  display: grid;
+  place-content: center;
+}
+
+.cpe-checkbox::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  transform: scale(0);
+  transition: 120ms transform ease-in-out;
+  box-shadow: inset 1em 1em var(--cpe-primary);
+  transform-origin: center;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.cpe-checkbox:checked {
+  border-color: var(--cpe-primary);
+}
+
+.cpe-checkbox:checked::before {
+  transform: scale(1);
+}
+
+/* Secondary Button (Toggle Menu) */
+.cpe-secondary-btn {
+  position: fixed;
+  bottom: 80px;
+  right: 25px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--cpe-bg);
+  color: var(--cpe-text);
+  border: 1px solid #ccc;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+}
+
+.cpe-secondary-btn:hover {
+  transform: scale(1.05);
+}
+
+@media (max-width: 760px) {
+  .cpe-modal-content {
+    padding: 18px;
+  }
+
+  .cpe-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cpe-user-fields {
+    grid-column: auto;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .cpe-date-fields {
+    grid-column: auto;
+    grid-template-columns: 1fr;
+  }
+
+  .cpe-option-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cpe-selection-panel {
+    width: min(420px, 100vw);
+  }
+
+  .cpe-panel-header,
+  .cpe-panel-hint,
+  .cpe-panel-filters,
+  .cpe-panel-message,
+  .cpe-panel-footer {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .cpe-panel-footer {
+    grid-template-columns: auto auto 1fr;
+  }
+
+  .cpe-panel-export-btn {
+    grid-column: 1 / -1;
+  }
 }
