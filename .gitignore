@@ -104,3 +104,6 @@ typings/
 
 # Dist directory (build output)
 dist/
+
+# Release packages for manual upload
+releases/

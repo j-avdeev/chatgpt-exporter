@@ -4,11 +4,18 @@ import { DOMParser } from './domParser';
 import { PDFGenerator } from '../utils/pdfGenerator';
 import { SelectionManager } from './selectionManager';
 
-console.log('ChatGPT PDF Exporter: Content script initialized');
-
 const parser = new DOMParser();
 const selectionManager = new SelectionManager(parser);
 selectionManager.init();
+
+const SUPPORT_LINKS = {
+    coffee: 'https://buymeacoffee.com/j.avdeev',
+    feedbackPositive: 'https://gitlab.com/j.avdeev/chatgpt-exporter',
+    feedbackNegative: 'https://gitlab.com/j.avdeev/chatgpt-exporter/-/issues',
+    linkedin: 'https://www.linkedin.com/in/evgenii-avdeev/',
+    email: 'mailto:j.avdeev@gmail.com',
+    gitlab: 'https://gitlab.com/j.avdeev/chatgpt-exporter',
+};
 
 const getConversationTitle = () => {
     return (document.title || 'ChatGPT Conversation').replace(/\s*[-|]\s*ChatGPT\s*$/i, '').trim() || 'ChatGPT Conversation';
@@ -82,16 +89,82 @@ const getSelectedMessagesOrAlert = () => {
     return messages;
 };
 
-const downloadTextFile = (fileName, content, mimeType) => {
+const blobToDataUrl = (blob) => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+    });
+};
+
+const openSupportLink = (url) => {
+    if (!url || url === '#') return;
+    window.open(url, '_blank', 'noopener,noreferrer');
+};
+
+const showExportSuccessModal = (format) => {
+    document.getElementById('cpe-success-overlay')?.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'cpe-success-overlay';
+    overlay.className = 'cpe-success-overlay';
+    overlay.innerHTML = `
+      <div class="cpe-success-modal" role="dialog" aria-modal="true" aria-labelledby="cpe-success-title">
+        <button class="cpe-success-close" type="button" aria-label="Close">&times;</button>
+        <h2 id="cpe-success-title">Export Success!</h2>
+        <p class="cpe-success-note">Your ${format} export is ready. Thanks for using the extension.</p>
+        <div class="cpe-success-feedback" aria-label="Feedback">
+          <span>Leave your feedback</span>
+          <button type="button" data-link="feedbackPositive" title="Leave positive feedback">Good</button>
+          <button type="button" data-link="feedbackNegative" title="Leave feedback">Issue</button>
+        </div>
+        <button class="cpe-coffee-btn" type="button" data-link="coffee">
+          <span class="cpe-coffee-icon" aria-hidden="true"></span>
+          <span>Buy me a coffee</span>
+        </button>
+        <p class="cpe-success-contact">
+          If you have any issues or ideas, feel free to reach out.
+        </p>
+        <div class="cpe-social-links">
+          <button type="button" data-link="linkedin" title="LinkedIn">in</button>
+          <button type="button" data-link="email" title="Email">@</button>
+          <button type="button" data-link="gitlab" title="GitLab">GL</button>
+        </div>
+      </div>
+    `;
+
+    overlay.querySelector('.cpe-success-close').addEventListener('click', () => overlay.remove());
+    overlay.addEventListener('click', event => {
+        if (event.target === overlay) overlay.remove();
+    });
+
+    overlay.querySelectorAll('[data-link]').forEach(button => {
+        button.addEventListener('click', () => openSupportLink(SUPPORT_LINKS[button.dataset.link]));
+    });
+
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => overlay.classList.add('open'));
+};
+
+const downloadBlobWithSaveDialog = async (fileName, blob, format) => {
+    const url = await blobToDataUrl(blob);
+    const response = await chrome.runtime.sendMessage({
+        type: 'cpe-download',
+        fileName,
+        url,
+    });
+
+    if (!response?.ok) {
+        throw new Error(response?.error || 'Download failed');
+    }
+
+    showExportSuccessModal(format);
+};
+
+const downloadTextFile = async (fileName, content, mimeType, format) => {
     const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    await downloadBlobWithSaveDialog(fileName, blob, format);
 };
 
 const quoteCsv = (value) => {
@@ -181,7 +254,7 @@ const drawCanvasText = (context, text, x, y, maxWidth, lineHeight) => {
     return currentY;
 };
 
-const exportPng = (messages) => {
+const exportPng = async (messages) => {
     const width = 1200;
     const padding = 48;
     const maxTextWidth = width - padding * 2;
@@ -225,17 +298,9 @@ const exportPng = (messages) => {
         y = drawCanvasText(context, block.text, padding, y, maxTextWidth, lineHeight) + 24;
     });
 
-    canvas.toBlob(blob => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `${sanitizeFileName(getConversationTitle())}.png`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
-    }, 'image/png');
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('PNG generation failed');
+    await downloadBlobWithSaveDialog(`${sanitizeFileName(getConversationTitle())}.png`, blob, 'PNG');
 };
 
 const exportSelectedMessages = async (format) => {
@@ -251,7 +316,12 @@ const exportSelectedMessages = async (format) => {
     }
 
     if (normalizedFormat === 'PNG') {
-        exportPng(messages);
+        try {
+            await exportPng(messages);
+        } catch (error) {
+            console.error('CPE: PNG export failed', error);
+            alert(`PNG export failed: ${error.message}`);
+        }
         return;
     }
 
@@ -268,18 +338,21 @@ const exportSelectedMessages = async (format) => {
         return;
     }
 
-    downloadTextFile(`${baseName}.${output.ext}`, output.content, output.mime);
+    try {
+        await downloadTextFile(`${baseName}.${output.ext}`, output.content, output.mime, normalizedFormat);
+    } catch (error) {
+        console.error('CPE: Export download failed', error);
+        alert(`Export failed: ${error.message}`);
+    }
 };
 
 const handleExportConfirm = async (settings) => {
-    console.log('Starting export with settings:', settings);
-
     const messages = getSelectedMessagesOrAlert();
     if (messages.length === 0) return;
-    console.log(`Exporting ${messages.length} selected messages`);
 
     const generator = new PDFGenerator(settings);
     await generator.generate(messages);
+    showExportSuccessModal('PDF');
 };
 
 const modal = new Modal(handleExportConfirm);

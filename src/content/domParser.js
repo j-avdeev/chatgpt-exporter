@@ -6,13 +6,10 @@ export class DOMParser {
     }
 
     getMessages(settings) {
-        console.log('CPE: Starting DOM parsing...');
         let nodes = document.querySelectorAll(this.selectors.messageElement);
-        console.log(`CPE: Strategy 1 found ${nodes.length} nodes`);
 
         if (!nodes || nodes.length === 0) {
             nodes = document.querySelectorAll('article');
-            console.log(`CPE: Strategy 2 (articles) found ${nodes.length} nodes`);
         }
 
         if (!nodes || nodes.length === 0) {
@@ -21,7 +18,6 @@ export class DOMParser {
         }
 
         const messages = Array.from(nodes).map(node => this.parseMessage(node));
-        console.log(`CPE: Parsed ${messages.length} messages`);
         return messages;
     }
 

@@ -1,12 +1,14 @@
 {
   "name": "chatgpt-exporter",
-  "version": "1.0.0",
-  "description": "Export ChatGPT conversations locally as PDF, Markdown, text, JSON, CSV, or PNG.",
+  "version": "1.0.1",
+  "description": "Save ChatGPT conversations locally for offline reading, archiving, and sharing.",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "assets:store": "powershell -ExecutionPolicy Bypass -File scripts/generate-store-assets.ps1",
+    "package:cws": "powershell -ExecutionPolicy Bypass -File scripts/package-cws.ps1"
   },
   "dependencies": {
     "html2pdf.js": "^0.14.0"

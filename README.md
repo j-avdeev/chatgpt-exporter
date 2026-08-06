@@ -1,0 +1,39 @@
+# ChatGPT Conversation Exporter
+
+Export ChatGPT conversations locally as PDF, Markdown, text, JSON, CSV, or PNG.
+
+<p>
+  <a href="https://buymeacoffee.com/j.avdeev">
+    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" width="180">
+  </a>
+</p>
+
+ChatGPT Conversation Exporter is a Chrome extension for saving selected ChatGPT messages into clean local files. It works directly in the browser, lets you choose which messages to export, and does not send conversation content to external servers.
+
+## Features
+
+- Export selected ChatGPT messages instead of the whole page.
+- Save conversations as PDF, Markdown, plain text, JSON, CSV, or PNG.
+- Select all messages, only questions, only answers, or a custom set.
+- Preserve readable conversation structure for notes, archives, and handoff documents.
+- Generate exports locally in the browser.
+- Supports `chatgpt.com` and `chat.openai.com`.
+
+## Usage
+
+1. Open a conversation on ChatGPT.
+2. Click the exporter button.
+3. Choose messages and an output format.
+4. Export the file locally.
+
+After a successful export, the extension may show optional support and contact links, including the Buy Me a Coffee button above.
+
+## Privacy
+
+The extension processes conversation content locally in your browser and only for user-initiated exports. See [PRIVACY.md](PRIVACY.md) for the full privacy policy.
+
+## Support
+
+If this extension saves you time, you can support development here:
+
+[https://buymeacoffee.com/j.avdeev](https://buymeacoffee.com/j.avdeev)

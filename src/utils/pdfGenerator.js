@@ -470,15 +470,18 @@ export class PDFGenerator {
         this.writeDocument(doc, messages);
         this.renderMessages(doc, messages);
 
-        setTimeout(() => {
-            iframe.contentWindow.focus();
-            iframe.contentWindow.print();
-
+        await new Promise(resolve => {
             setTimeout(() => {
-                if (document.body.contains(iframe)) {
-                    document.body.removeChild(iframe);
-                }
-            }, 60 * 1000);
-        }, 500);
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+                resolve();
+
+                setTimeout(() => {
+                    if (document.body.contains(iframe)) {
+                        document.body.removeChild(iframe);
+                    }
+                }, 60 * 1000);
+            }, 500);
+        });
     }
 }
