@@ -10,11 +10,11 @@ selectionManager.init();
 
 const SUPPORT_LINKS = {
     coffee: 'https://buymeacoffee.com/j.avdeev',
-    feedbackPositive: 'https://gitlab.com/j.avdeev/chatgpt-exporter',
-    feedbackNegative: 'https://gitlab.com/j.avdeev/chatgpt-exporter/-/issues',
+    feedbackPositive: 'https://github.com/j-avdeev/chatgpt-exporter',
+    feedbackNegative: 'https://github.com/j-avdeev/chatgpt-exporter/issues',
     linkedin: 'https://www.linkedin.com/in/evgenii-avdeev/',
     email: 'mailto:j.avdeev@gmail.com',
-    gitlab: 'https://gitlab.com/j.avdeev/chatgpt-exporter',
+    github: 'https://github.com/j-avdeev/chatgpt-exporter',
 };
 
 const getConversationTitle = () => {
@@ -157,7 +157,7 @@ const showExportSuccessModal = (format) => {
         <div class="cpe-social-links">
           <button type="button" data-link="linkedin" title="LinkedIn">in</button>
           <button type="button" data-link="email" title="Email">@</button>
-          <button type="button" data-link="gitlab" title="GitLab">GL</button>
+          <button type="button" data-link="github" title="GitHub">GH</button>
         </div>
       </div>
     `;

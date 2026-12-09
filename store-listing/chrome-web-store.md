@@ -47,15 +47,15 @@ Screenshots still need to be captured from the real extension UI after loading `
 
 ## Links
 
-Homepage URL: `https://gitlab.com/j.avdeev/chatgpt-exporter`
+Homepage URL: `https://github.com/j-avdeev/chatgpt-exporter`
 
-Support URL: `https://gitlab.com/j.avdeev/chatgpt-exporter/-/issues`
+Support URL: `https://github.com/j-avdeev/chatgpt-exporter/issues`
 
 Privacy policy URL:
 
-`https://j-avdeev.gitlab.io/chatgpt-exporter/privacy/`
+`https://j-avdeev.github.io/chatgpt-exporter/privacy/`
 
-Before resubmitting, open this exact URL in a private/incognito browser session and confirm it returns the page titled "Privacy Policy for ChatGPT Conversation Exporter" without requiring a GitLab login. Do not submit the GitLab project homepage, repository page, or GitLab Pages root page as the privacy policy URL.
+Before resubmitting, open this exact URL in a private/incognito browser session and confirm it returns the page titled "Privacy Policy for ChatGPT Conversation Exporter" without requiring a GitHub login. Do not submit the GitHub repository page or the GitHub Pages root page as the privacy policy URL.
 
 ## Privacy Practices
 

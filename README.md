@@ -37,6 +37,8 @@ npm run build        # builds the unpacked extension into dist/
 
 Load `dist/` via `chrome://extensions` → Developer mode → Load unpacked.
 
+GitHub Actions builds every push and pull request and attaches the Chrome Web Store ZIP as a workflow artifact ([ci.yml](.github/workflows/ci.yml)). Changes to `public/` on `main` publish the privacy policy to https://j-avdeev.github.io/chatgpt-exporter/privacy/ ([pages.yml](.github/workflows/pages.yml)).
+
 ### End-to-end test
 
 `npm run test:e2e` builds the extension, opens the live chatgpt.com as a guest in Chromium, creates a short conversation, and checks message detection, selection, and export to every format. Results, screenshots, and exported files go to `test-results/e2e/`. It needs network access and a one-time `npx playwright install chromium`. Run it after ChatGPT UI changes: they are the usual reason the exporter stops finding messages.
