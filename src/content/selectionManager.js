@@ -25,12 +25,12 @@ export class SelectionManager {
     }
 
     runInjection() {
-        let liveNodes = document.querySelectorAll('[data-message-author-role]');
-        if (liveNodes.length === 0) liveNodes = document.querySelectorAll('article');
-
-        liveNodes.forEach(node => {
+        this.getLiveNodes().forEach(node => {
             if (!node.querySelector(`.${this.className}`)) {
                 this.injectCheckbox(node);
+            } else if (!node.classList.contains('cpe-selectable')) {
+                // The page may rewrite the node's class attribute on re-render.
+                node.classList.add('cpe-selectable');
             }
         });
     }
@@ -42,6 +42,7 @@ export class SelectionManager {
         if (getComputedStyle(node).position === 'static') {
             node.style.position = 'relative';
         }
+        node.classList.add('cpe-selectable');
 
         const wrapper = document.createElement('div');
         wrapper.className = this.className;
@@ -50,9 +51,7 @@ export class SelectionManager {
         checkbox.type = 'checkbox';
         checkbox.className = 'cpe-checkbox';
 
-        const role = node.getAttribute('data-message-author-role');
-        const isAssistant = role === 'assistant';
-        checkbox.checked = isAssistant;
+        checkbox.checked = this.parser.getRole(node) === 'assistant';
         checkbox.addEventListener('change', () => this.notifyChange());
 
         wrapper.appendChild(checkbox);
@@ -67,7 +66,7 @@ export class SelectionManager {
     selectQuestions() {
         const nodes = this.getLiveNodes();
         nodes.forEach(node => {
-            const role = node.getAttribute('data-message-author-role');
+            const role = this.parser.getRole(node);
             const cb = node.querySelector('.cpe-checkbox');
             if (cb) cb.checked = (role === 'user');
         });
@@ -77,7 +76,7 @@ export class SelectionManager {
     selectAnswers() {
         const nodes = this.getLiveNodes();
         nodes.forEach(node => {
-            const role = node.getAttribute('data-message-author-role');
+            const role = this.parser.getRole(node);
             const cb = node.querySelector('.cpe-checkbox');
             if (cb) cb.checked = (role === 'assistant');
         });
@@ -89,19 +88,22 @@ export class SelectionManager {
     }
 
     getLiveNodes() {
-        let nodes = document.querySelectorAll('[data-message-author-role]');
-        if (nodes.length === 0) nodes = document.querySelectorAll('article');
-        return nodes;
+        return this.parser.getMessageNodes();
     }
 
     getMessagePreview(node) {
         const parsed = this.parser.parseMessage(node);
-        return (parsed.element.textContent || '').replace(/\s+/g, ' ').trim();
+        // Join text nodes with spaces: block elements (cells, list items) carry
+        // no whitespace between them in ChatGPT's markup.
+        const walker = document.createTreeWalker(parsed.element, NodeFilter.SHOW_TEXT);
+        const parts = [];
+        while (walker.nextNode()) parts.push(walker.currentNode.textContent);
+        return parts.join(' ').replace(/\s+/g, ' ').replace(/\s+([.,;:!?)])/g, '$1').trim();
     }
 
     getMessageSummaries() {
-        return Array.from(this.getLiveNodes()).map((node, index) => {
-            const role = node.getAttribute('data-message-author-role') || 'unknown';
+        return this.getLiveNodes().map((node, index) => {
+            const role = this.parser.getRole(node);
             const checkbox = node.querySelector('.cpe-checkbox');
             const text = this.getMessagePreview(node);
 
@@ -115,7 +117,7 @@ export class SelectionManager {
     }
 
     setMessageChecked(index, checked) {
-        const node = Array.from(this.getLiveNodes())[index];
+        const node = this.getLiveNodes()[index];
         const checkbox = node?.querySelector('.cpe-checkbox');
         if (!checkbox) return;
 

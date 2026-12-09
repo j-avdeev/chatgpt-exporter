@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Package for Chrome Web Store
+        id: package
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          zip_name="chatgpt-conversation-exporter-${version}-chrome-web-store.zip"
+          (cd dist && zip -qr "../${zip_name}" .)
+          # Same checks as scripts/package-cws.ps1: manifest at the root, no dev files.
+          unzip -Z1 "${zip_name}" | grep -qx 'manifest.json'
+          ! unzip -Z1 "${zip_name}" | grep -Eq '^(node_modules|\.git)/'
+          echo "zip=${zip_name}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.package.outputs.zip }}
+          path: ${{ steps.package.outputs.zip }}
+          if-no-files-found: error

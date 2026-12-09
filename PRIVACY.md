@@ -35,6 +35,12 @@ The extension does not intentionally keep persistent copies of exported conversa
 
 The extension requests access only to ChatGPT pages so it can read selected conversation messages and generate local exports. It does not request access to all websites.
 
+The extension also requests Chrome's `downloads` permission so it can show the browser's save dialog when the user exports a file. This permission is used only for user-initiated exports.
+
+## External Links
+
+After an export, the extension may show optional links for feedback, support, social profiles, related extensions, or a "Buy me a coffee" page. Opening those links is optional and requires a user click. The extension does not send conversation content to those links.
+
 ## Remote Code
 
 The extension does not load or execute remote code. All extension logic is packaged with the extension.
