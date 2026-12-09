@@ -350,9 +350,14 @@ const handleExportConfirm = async (settings) => {
     const messages = getSelectedMessagesOrAlert();
     if (messages.length === 0) return;
 
-    const generator = new PDFGenerator(settings);
-    await generator.generate(messages);
-    showExportSuccessModal('PDF');
+    try {
+        const generator = new PDFGenerator(settings);
+        const blob = await generator.generate(messages);
+        await downloadBlobWithSaveDialog(`${settings.fileName}.pdf`, blob, 'PDF');
+    } catch (error) {
+        console.error('CPE: PDF export failed', error);
+        alert(`PDF export failed: ${error.message}`);
+    }
 };
 
 const modal = new Modal(handleExportConfirm);

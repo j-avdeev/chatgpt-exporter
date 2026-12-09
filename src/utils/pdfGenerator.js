@@ -1,3 +1,5 @@
+import html2pdf from 'html2pdf.js';
+
 export class PDFGenerator {
     constructor(settings) {
         this.settings = this.withDefaults(settings);
@@ -457,31 +459,54 @@ export class PDFGenerator {
 
         // Keep the iframe renderable; display:none prevents print rendering in some browsers.
         iframe.style.position = 'fixed';
-        iframe.style.right = '0';
-        iframe.style.bottom = '0';
-        iframe.style.width = '1px';
-        iframe.style.height = '1px';
+        iframe.style.left = '-10000px';
+        iframe.style.top = '0';
+        iframe.style.width = '794px';
+        iframe.style.height = '1000px';
         iframe.style.border = '0';
         iframe.style.opacity = '0.01';
         document.body.appendChild(iframe);
 
-        const doc = iframe.contentWindow.document;
-        doc.open();
-        this.writeDocument(doc, messages);
-        this.renderMessages(doc, messages);
+        try {
+            const doc = iframe.contentWindow.document;
+            doc.open();
+            this.writeDocument(doc, messages);
+            this.renderMessages(doc, messages);
 
-        await new Promise(resolve => {
-            setTimeout(() => {
-                iframe.contentWindow.focus();
-                iframe.contentWindow.print();
-                resolve();
+            // html2pdf clones the source into the host page. Inline the export
+            // document's styles so ChatGPT's stylesheet cannot change the PDF.
+            const source = doc.querySelector('.export-shell');
+            const clone = source.cloneNode(true);
+            const originals = [source, ...source.querySelectorAll('*')];
+            const copies = [clone, ...clone.querySelectorAll('*')];
+            const properties = [
+                'color', 'background-color', 'font-family', 'font-size', 'font-weight',
+                'font-style', 'line-height', 'letter-spacing', 'text-transform',
+                'text-decoration', 'text-align', 'white-space', 'overflow-wrap',
+                'margin', 'padding', 'border', 'border-radius', 'box-sizing',
+                'display', 'gap', 'flex-wrap', 'align-items', 'max-width',
+                'break-before', 'break-inside', 'page-break-before',
+            ];
+            originals.forEach((element, index) => {
+                const style = iframe.contentWindow.getComputedStyle(element);
+                properties.forEach(property => {
+                    copies[index].style.setProperty(property, style.getPropertyValue(property));
+                });
+            });
 
-                setTimeout(() => {
-                    if (document.body.contains(iframe)) {
-                        document.body.removeChild(iframe);
-                    }
-                }, 60 * 1000);
-            }, 500);
-        });
+            const margins = { narrow: 10, normal: 16, wide: 24 };
+            return await html2pdf().set({
+                margin: margins[this.settings.pageMargin] || margins.normal,
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: {
+                    unit: 'mm',
+                    format: this.settings.pageFormat === 'Letter' ? 'letter' : 'a4',
+                    orientation: this.settings.orientation === 'landscape' ? 'landscape' : 'portrait',
+                },
+                pagebreak: { mode: ['css', 'legacy'] },
+            }).from(clone).outputPdf('blob');
+        } finally {
+            iframe.remove();
+        }
     }
 }
