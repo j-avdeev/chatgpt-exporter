@@ -33,7 +33,9 @@ jobs:
 
       - uses: actions/configure-pages@v6
 
-      - uses: actions/upload-pages-artifact@v5
+      # v5 (built on upload-artifact v7) uploads an artifact that
+      # deploy-pages@v5 cannot find; keep v4 until they work together.
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: public
 
