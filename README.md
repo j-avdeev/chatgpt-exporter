@@ -28,6 +28,19 @@ ChatGPT Conversation Exporter is a Chrome extension for saving selected ChatGPT 
 
 After a successful export, the extension may show optional support and contact links, including the Buy Me a Coffee button above.
 
+## Development
+
+```sh
+npm install
+npm run build        # builds the unpacked extension into dist/
+```
+
+Load `dist/` via `chrome://extensions` → Developer mode → Load unpacked.
+
+### End-to-end test
+
+`npm run test:e2e` builds the extension, opens the live chatgpt.com as a guest in Chromium, creates a short conversation, and checks message detection, selection, and export to every format. Results, screenshots, and exported files go to `test-results/e2e/`. It needs network access and a one-time `npx playwright install chromium`. Run it after ChatGPT UI changes: they are the usual reason the exporter stops finding messages.
+
 ## Privacy
 
 The extension processes conversation content locally in your browser and only for user-initiated exports. See [PRIVACY.md](PRIVACY.md) for the full privacy policy.

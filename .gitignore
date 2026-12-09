@@ -107,3 +107,6 @@ dist/
 
 # Release packages for manual upload
 releases/
+
+# End-to-end test output
+test-results/

@@ -31,11 +31,16 @@ const sanitizeFileName = (value) => {
 };
 
 const normalizeText = (value) => {
-    return String(value ?? '')
-        .replace(/\r\n?/g, '\n')
-        .replace(/\u00a0/g, ' ')
-        .replace(/[ \t]+\n/g, '\n')
-        .replace(/\n[ \t]+/g, '\n')
+    const text = String(value ?? '').replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ');
+
+    // Leave fenced code untouched so indentation survives; tidy prose only.
+    return text
+        .split(/((?:^|(?<=\n))```[^\n]*\n[\s\S]*?\n```(?=\n|$))/)
+        .map((part, index) => index % 2 === 1 ? part : part
+            .replace(/[ \t]+\n/g, '\n')
+            .replace(/\n[ \t]+/g, '\n')
+            .replace(/\n{3,}/g, '\n\n'))
+        .join('')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 };
@@ -45,11 +50,21 @@ const blockToText = (element) => {
 
     const tagName = element.tagName?.toLowerCase();
     if (tagName === 'pre') {
-        return `\n\`\`\`\n${element.textContent.replace(/\n+$/g, '')}\n\`\`\`\n`;
+        const language = (element.dataset?.language || '').replace(/[^\w+#.-]/g, '');
+        return `\n\`\`\`${language}\n${element.textContent.replace(/\n+$/g, '')}\n\`\`\`\n`;
     }
 
     if (tagName === 'br') {
         return '\n';
+    }
+
+    if (tagName === 'table') {
+        return `\n${tableToText(element)}\n`;
+    }
+
+    const headingLevel = /^h([1-6])$/.exec(tagName)?.[1];
+    if (headingLevel) {
+        return `\n${'#'.repeat(Number(headingLevel))} ${normalizeText(element.textContent).replace(/\s+/g, ' ')}\n`;
     }
 
     if (tagName === 'li') {
@@ -62,6 +77,19 @@ const blockToText = (element) => {
     }
 
     return text;
+};
+
+const tableToText = (table) => {
+    const rows = Array.from(table.querySelectorAll('tr')).map(row => {
+        return Array.from(row.querySelectorAll('th, td')).map(cell => {
+            return normalizeText(cell.textContent).replace(/\s+/g, ' ').replace(/\|/g, '\\|');
+        });
+    }).filter(cells => cells.length > 0);
+    if (rows.length === 0) return '';
+
+    const width = Math.max(...rows.map(cells => cells.length));
+    const line = cells => `| ${Array.from({ length: width }, (_, i) => cells[i] ?? '').join(' | ')} |`;
+    return [line(rows[0]), line(Array(width).fill('---')), ...rows.slice(1).map(line)].join('\n');
 };
 
 const nodeToText = (node) => {
@@ -240,9 +268,24 @@ const wrapCanvasLine = (context, text, x, y, maxWidth, lineHeight) => {
 
 const drawCanvasText = (context, text, x, y, maxWidth, lineHeight) => {
     const lines = normalizeText(text).split('\n');
+    const proseFont = context.font;
+    const codeFont = proseFont.replace(/(\d+px)\s.*$/, '$1 Consolas, "Liberation Mono", Menlo, monospace');
+    let inCode = false;
     let currentY = y;
 
     lines.forEach(line => {
+        if (/^```/.test(line)) {
+            inCode = !inCode;
+            context.font = inCode ? codeFont : proseFont;
+            return;
+        }
+
+        if (inCode) {
+            // Keep indentation: canvas collapses nothing, so draw the line as-is.
+            currentY = wrapCanvasLine(context, line.replace(/\t/g, '    '), x, currentY, maxWidth, lineHeight);
+            return;
+        }
+
         if (!line.trim()) {
             currentY += Math.round(lineHeight * 0.7);
             return;
@@ -251,6 +294,7 @@ const drawCanvasText = (context, text, x, y, maxWidth, lineHeight) => {
         currentY = wrapCanvasLine(context, line, x, currentY, maxWidth, lineHeight);
     });
 
+    context.font = proseFont;
     return currentY;
 };
 
@@ -279,7 +323,8 @@ const exportPng = async (messages) => {
 
     const canvas = document.createElement('canvas');
     canvas.width = width;
-    canvas.height = Math.min(Math.max(height, 600), 12000);
+    // Chrome caps canvas height at 32767px; longer exports are cut off there.
+    canvas.height = Math.min(Math.max(height, 600), 32000);
     const context = canvas.getContext('2d');
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, canvas.width, canvas.height);

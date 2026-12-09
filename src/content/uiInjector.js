@@ -123,6 +123,12 @@ export class UIInjector {
         const summaries = this.selectionManager.getMessageSummaries();
         const selectedCount = summaries.filter(item => item.checked).length;
 
+        // ChatGPT mutates the page constantly. Rebuilding an unchanged list would
+        // replace the row the user is clicking, so the click would be lost.
+        const signature = JSON.stringify([this.isExpanded, summaries]);
+        if (signature === this.lastRenderSignature) return;
+        this.lastRenderSignature = signature;
+
         count.innerText = `${selectedCount}/${summaries.length}`;
         expandBtn.innerText = this.isExpanded ? 'Collapse' : 'Expand';
         list.innerHTML = '';
@@ -153,6 +159,15 @@ export class UIInjector {
         });
     }
 
+    scheduleRender() {
+        if (this.renderScheduled) return;
+        this.renderScheduled = true;
+        requestAnimationFrame(() => {
+            this.renderScheduled = false;
+            if (this.isPanelOpen) this.renderPanelMessages();
+        });
+    }
+
     togglePanel() {
         this.isPanelOpen = !this.isPanelOpen;
         document.getElementById(this.panelId)?.classList.toggle('open', this.isPanelOpen);
@@ -175,7 +190,7 @@ export class UIInjector {
             if (!document.getElementById(this.buttonId) || !document.getElementById(this.panelId)) {
                 this.injectButton();
             }
-            this.renderPanelMessages();
+            this.scheduleRender();
         });
 
         observer.observe(document.body, { childList: true, subtree: true });
